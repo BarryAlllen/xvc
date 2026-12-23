@@ -34,3 +34,33 @@ test('new X payload variants and malformed messages do not create arbitrary sour
   assert.equal(core.sanitizeMedia({variants: [{url: 'file:///tmp/a.mp4'}]}), null);
   const cyclic = {}; cyclic.self = cyclic; assert.equal(core.extractTweets(cyclic).length, 0);
 });
+
+function modernTweet(id = '300', mediaId = '33') {
+  const previous = tweet(id, mediaId);
+  return {rest_id: id, legacy: {entities: {media: [{expanded_url: `https://x.com/example/status/${id}/video/1`}]}},
+    media_entities2: previous.legacy.extended_entities.media};
+}
+test('new X media_entities2 takes precedence over legacy permalink placeholders', () => {
+  const tweets = core.extractTweets({data: {post: modernTweet()}});
+  assert.equal(tweets.length, 1);
+  assert.deepEqual(Array.from(core.selectVideo(tweets, {poster: poster('33').replace('.jpg?name=small', '?format=webp&name=medium')})), [url('33'), url('33', 360)]);
+});
+
+test('initial hydration JSON strings provide media without executing page code', () => {
+  const payload = JSON.stringify({data: {post: modernTweet()}});
+  const script = `globalThis.__XVC_UNSAFE = true; $R[47] = {value: ${JSON.stringify(payload)}}; document.currentScript.remove();`;
+  const tweets = core.extractScriptTweets(script);
+  assert.equal(tweets.length, 1);
+  assert.equal(tweets[0].id, '300');
+  assert.equal(context.__XVC_UNSAFE, undefined);
+  assert.deepEqual(Array.from(core.selectVideo(tweets, {poster: poster('33')})), [url('33'), url('33', 360)]);
+  assert.equal(core.extractScriptTweets(JSON.stringify({data: {post: modernTweet()}})).length, 1);
+});
+
+test('malformed hydration and non-CDN media remain rejected', () => {
+  assert.equal(core.extractScriptTweets('value: "{broken video_info"').length, 0);
+  assert.equal(core.extractScriptTweets(null).length, 0);
+  const value = modernTweet();
+  value.media_entities2[0].video_info.variants = [{content_type: 'video/mp4', url: 'https://evil.test/a.mp4'}];
+  assert.equal(core.extractScriptTweets(`value: ${JSON.stringify(JSON.stringify(value))}`).length, 0);
+});

@@ -36,7 +36,7 @@
       visited.add(node);
       const legacy = node.legacy;
       const id = String(node.rest_id || legacy?.id_str || '');
-      const entries = legacy?.extended_entities?.media || legacy?.entities?.media;
+      const entries = node.media_entities2 || legacy?.extended_entities?.media || legacy?.entities?.media;
       if (/^\d+$/.test(id) && Array.isArray(entries)) {
         const media = entries.filter(m => ['video', 'animated_gif'].includes(m.type)).map(m => sanitizeMedia({
           id: m.media_key || m.id_str, poster: m.media_url_https || m.media_url,
@@ -45,6 +45,25 @@
         if (media.length) result.set(id, {id, media});
       }
       for (const value of Object.values(node)) if (value && typeof value === 'object') queue.push(value);
+    }
+    return [...result.values()];
+  }
+  function extractScriptTweets(text) {
+    if (typeof text !== 'string' || text.length > 8_000_000 || !text.includes('video_info')) return [];
+    const result = new Map();
+    const collect = value => {
+      for (const tweet of extractTweets(value)) result.set(tweet.id, tweet);
+    };
+    try { collect(JSON.parse(text)); } catch { /* Most hydration scripts contain JavaScript around their JSON. */ }
+    // The new X renderer embeds API JSON as quoted string values in its initial
+    // stream. Decode only JSON string literals; never execute a page script.
+    for (const match of text.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+      if (!match[0].includes('video_info')) continue;
+      try {
+        const value = JSON.parse(match[0]);
+        if (typeof value === 'string' && /^[\s]*[\[{]/.test(value)) collect(JSON.parse(value));
+      } catch { /* Ignore unrelated, incomplete, or non-JSON JavaScript strings. */ }
+      if (result.size >= 500) break;
     }
     return [...result.values()];
   }
@@ -67,5 +86,5 @@
     }
     return chosen ? [...new Set(chosen.variants.map(v => mp4URL(v.url)).filter(Boolean))] : [];
   }
-  globalThis.XVCMedia = Object.freeze({LIMIT, mp4URL, posterKey, mediaID, sanitizeMedia, extractTweets, selectVideo});
+  globalThis.XVCMedia = Object.freeze({LIMIT, mp4URL, posterKey, mediaID, sanitizeMedia, extractTweets, extractScriptTweets, selectVideo});
 })();

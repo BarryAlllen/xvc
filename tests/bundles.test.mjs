@@ -12,7 +12,8 @@ test('each Chrome execution world has one self-contained entry and initializes i
     const listeners = [];
     const context = {URL, console, crypto: {randomUUID: () => 'test'}, location: {origin: 'https://x.com'},
       setTimeout, clearTimeout, addEventListener() {},
-      document: {addEventListener() {}},
+      document: {addEventListener() {}, querySelectorAll: () => []},
+      MutationObserver: class { observe() {} },
       chrome: {runtime: {onMessage: {addListener: fn => listeners.push(fn)}}},
       XMLHttpRequest: function () {}};
     context.XMLHttpRequest.prototype.open = () => {};
