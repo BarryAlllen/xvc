@@ -147,7 +147,7 @@
     return candidates.find(video => {
       const r = video.getBoundingClientRect();
       const inside = r.width > 0 && r.height > 0 && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
-      return inside && (video === target || video.contains(target) || target.closest('[data-testid="videoPlayer"], [data-testid="videoComponent"]')?.contains(video));
+      return inside && (video === target || video.contains(target) || target.closest('[data-testid="videoPlayer"], [data-testid="videoComponent"], [role="group"][data-press-control]')?.contains(video));
     }) || null;
   }
   async function begin(video) {
