@@ -19,7 +19,7 @@ Copy an X video as an MP4 file to the macOS clipboard from its right-click menu,
 
 ## Requirements and limitations
 
-The downloadable package targets **macOS 13+ on Apple Silicon**. Chrome has been tested on real X timelines and tweet pages. Edge v0.2.0 settings persistence, native connectivity and real X video copying have been verified. Intel Mac and Windows packages are not available yet. Not every supported macOS version has been tested.
+The downloadable package targets **macOS 13+ on Apple Silicon**. Chrome has been tested on real X timelines and tweet pages. Edge v0.2.2 has been tested with the redesigned X player, streamed initial data and video copying on tweet pages and the home timeline. Settings persistence was verified in v0.2.0. Intel Mac and Windows packages are not available yet. Not every supported macOS version has been tested.
 
 Only complete MP4 sources are supported; HLS-only video is not supported. The receiving application must accept pasted files. The current package is unsigned and not notarized.
 

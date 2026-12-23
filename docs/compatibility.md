@@ -1,6 +1,6 @@
 # 系统要求与兼容性
 
-适用版本：**XVC v0.2.1**。更新时间：2026-10-15。
+适用版本：**XVC v0.2.2**。更新时间：2026-12-23。
 
 当前发行物是 **Chrome / Edge 扩展 + macOS 本地程序**。完整功能需要安装两部分；目前没有可独立安装的油猴用户脚本。
 
@@ -14,14 +14,14 @@
 | Windows / Linux | 不支持当前发行包 | 原生程序使用 macOS AppKit / NSPasteboard，需要分别移植 |
 | iOS / iPadOS / Android | 不支持当前版本 | 当前扩展及本地程序安装流程面向桌面 macOS |
 
-最低部署目标不等于所有系统版本均已测试。已有真实 X 复制验收在 Apple Silicon 开发机的 Chrome 与 Edge 上完成；本轮读取到该机器的 macOS 为 **26.5.2**，已安装 Chrome 为 **155.0.8059.40**。macOS 13/14/15 等版本及不同 M 系列机型尚未逐一验证。
+最低部署目标不等于所有系统版本均已测试。历史 Chrome 与 Edge 版本均已在 Apple Silicon 开发机上完成真实 X 复制验收；v0.2.2 本轮验收使用 Edge。当前机器为 **macOS 26.5.2**，已安装 **Chrome 159.0.8154.113**、**Edge 159.0.4402.72**；当前 Chrome 配置未加载 XVC，本轮未重新实测 Chrome。macOS 13/14/15 等版本及不同 M 系列机型尚未逐一验证。
 
 ## 浏览器与安装方式
 
 | 浏览器或容器 | 当前状态 | 版本及依赖 |
 | --- | --- | --- |
-| Google Chrome | 已完成真实 X 首页、推文详情页验证 | 扩展声明最低 Chrome **116**；最低版本本身未单独验收 |
-| Microsoft Edge（Chromium） | v0.2.0 已完成设置保存、错误处理、本地连接与真实 X 视频复制 | 尚未确认最低实测版本 |
+| Google Chrome | 历史版本已完成真实 X 首页、推文详情页验证；本轮配置未加载 XVC，v0.2.2 未重新验收 | 扩展声明最低 Chrome **116**；最低版本本身未单独验收 |
+| Microsoft Edge（Chromium） | v0.2.2 已验证新版 X 视频右键、首屏数据、首页动态导航及原生文件复制；设置保存和错误处理沿用 v0.2.0 验证 | 尚未确认最低实测版本 |
 | Brave / Arc / 其他 Chromium 浏览器 | 未适配、未验收 | 当前安装器只注册 Chrome 与 Edge，不能仅因使用 Chromium 就认定兼容 |
 | Firefox / Safari | 当前发行物未适配 | 需要单独处理扩展 API、安装与本地通信 |
 | Tampermonkey（油猴）等用户脚本管理器 | 当前包不能直接安装 | ZIP 中的 Manifest V3 扩展不是 `.user.js` 用户脚本 |
@@ -59,7 +59,7 @@ v0.2.0 需要同时更新扩展和本地程序。无限制只取消 XVC 的文�
 
 ## 能否发布油猴版
 
-可以开发独立的用户脚本版本，并通过 Greasy Fork、OpenUserJS 或 GitHub 分发；**当前 v0.2.1 没有这样的产物，不能直接把 ZIP 或现有扩展脚本改后缀后上架。** Tampermonkey 是运行用户脚本的管理器，脚本通常发布到上述托管平台。
+可以开发独立的用户脚本版本，并通过 Greasy Fork、OpenUserJS 或 GitHub 分发；**当前 v0.2.2 没有这样的产物，不能直接把 ZIP 或现有扩展脚本改后缀后上架。** Tampermonkey 是运行用户脚本的管理器，脚本通常发布到上述托管平台。
 
 当前扩展通过 Service Worker 的 Native Messaging 接口启动本地程序。Chrome 将此接口限定在扩展页面和 Service Worker，普通页面脚本及用户脚本无法直接复用这个入口。油猴的 `GM_setClipboard` 面向文本/HTML，不能代替这里的 macOS 原生文件复制。
 

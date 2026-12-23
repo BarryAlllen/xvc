@@ -17,8 +17,8 @@ flowchart LR
 ## 浏览器侧
 
 - `media-core.js` 提取媒体信息、验证允许的视频地址，并根据海报或媒体 ID 关联鼠标所指的视频。不能确认对应关系时拒绝复制。
-- `page-observer.js` 在 MAIN 环境观察 X 已收到的 GraphQL 响应，向隔离环境传递精简媒体元数据。
-- `content.js` 在 ISOLATED 环境提供右键菜单和顶部提示。下载入口需要真实用户事件，提示不会锁定页面焦点。
+- `page-observer.js` 在 MAIN 环境观察 X 已收到的 GraphQL 响应，以及首屏流式初始化脚本；支持 `api.x.com` / `api.twitter.com` 的 GraphQL 路径。初始化脚本中的 JSON 字符串仅做解码，不执行脚本内容；即使脚本执行后立即移除，也通过 DOM 变更记录读取。向隔离环境只传递精简媒体元数据。
+- `content.js` 在 ISOLATED 环境提供右键菜单和顶部提示。下载入口需要真实用户事件，支持旧版播放器与新版 `data-press-control` 视频组，且鼠标坐标必须处于视频画面内；右键不改变静音或播放状态，提示不会锁定页面焦点。
 - `service-worker.js` 验证页面来源、顶层框架、任务 ID 和视频地址，再连接固定的本地宿主 `com.xvc.native`。
 
 构建时将媒体模块分别和两个入口合成 `page-main.js`、`content-bundle.js`，保证两个 Chrome 执行环境各自独立初始化。
